@@ -14,12 +14,28 @@
 Phải mở bằng địa chỉ `https://` thì micro mới hoạt động. Mở tệp trực tiếp từ máy thì điện thoại không vào được.
 
 ## Dùng trong lớp
-1. Máy tính bảng: mở trang cô giáo bằng Chrome, ghi lại **Mã giáo viên**, bấm **Chiếu hologram**.
-2. Học sinh quét mã QR hoặc nhập mã phòng 6 chữ số, ghi tên gọi.
-3. Giáo viên vào phòng như học sinh, bấm **Giáo viên**, nhập mã 4 chữ số để điều khiển.
-4. Dạy cả lớp thì tắt **Học sinh tự chọn bài** để một mình thầy cô điều khiển.
+1. Máy tính bảng: mở trang cô giáo bằng **Chrome**, bấm **Bắt đầu**, cho phép micro. Trang tự tràn màn hình. Dùng hộp hologram thì đánh dấu ô **Chiếu vào hộp hologram** trước khi bấm.
+2. Muốn mở lên là tràn màn hình ngay: menu Chrome > **Thêm vào màn hình chính**, rồi mở từ biểu tượng đó.
+3. Học sinh quét mã QR hoặc nhập mã phòng, ghi tên gọi.
+4. Chạm màn hình để hiện nút **Cài đặt**. Trong đó có mã giáo viên để điều khiển lớp từ điện thoại.
 
-Mã giáo viên đổi mỗi lần mở lại trang cô giáo.
+## Nói với cô
+**Ở phòng chờ, nói tiếng Việt:**
+
+| Nói | Cô làm |
+|---|---|
+| Cô ơi, vào lớp | Hỏi chủ đề rồi vào lớp trò chuyện |
+| Vào lớp chủ đề sở thích / chủ đề số ba | Vào thẳng chủ đề đó |
+| Học từ vựng món ăn / Làm bài tập trường học | Mở đúng phần đó |
+| Mấy giờ rồi / Lớp có mấy bạn / Mã phòng | Trả lời |
+| Tắt phụ đề / Bật hologram / Mở cài đặt | Đổi cài đặt |
+| Trợ giúp | Nhắc các câu nói được |
+
+**Trong lớp, nói tiếng Anh.** Muốn điều khiển: *Stop* (về phòng chờ), *Next question*, *Repeat, please*, *Slowly, please*, *Start the exercise*, *Learn new words*.
+
+**Đang làm bài tập:** nói "mở đáp án" hoặc "dừng lại".
+
+Thêm cách nói khác trong tệp `dieukhien.js`.
 
 ## Phòng học 3D
 Khi bắt đầu học, khung cảnh chuyển thành mô hình lớp học lơ lửng trên nền đen, góc nhìn tự xoay nhẹ. Kéo chuột hoặc vuốt trên màn hình để tự xoay. Bật **Kiểu phòng kín** nếu trình chiếu bằng tivi, máy chiếu và muốn có tường, sàn. Khi bấm **Chiếu hologram**, trang luôn dùng kiểu lơ lửng.

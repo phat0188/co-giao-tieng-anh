@@ -1,0 +1,22 @@
+{
+ "name": "Lớp tiếng Anh của cô Sen",
+ "short_name": "Lớp cô Sen",
+ "id": "hoc.html",
+ "start_url": "hoc.html",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#0d6e64",
+ "theme_color": "#0d6e64",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
