@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Lớp tiếng Anh của cô Sen</title>
+<meta name="claude:search" content="Trang điện thoại cho học sinh: nhập mã phòng, nói tiếng Anh với cô giáo hologram, nghe từ vựng, làm bài tập và xem điểm. Giáo viên cũng điều khiển lớp từ trang này bằng mã.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--nen:#0d6e64;--the:#fffdf6;--ink:#0b2b28;--soft:#3f5f5a;--pink:#ff9ec0;--sun:#ffd23e;--ok:#2fd08a;--sai:#ff8d73}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--nen);color:#fff;font:17px/1.45 "Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{min-height:52px;border:0;border-radius:14px;padding:8px 18px;background:var(--the);color:var(--ink);font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,p{margin:0}h1{font-size:34px;line-height:1.1;font-weight:800}h2{font-size:26px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+main{flex:1;padding:18px 16px 26px;width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--the);color:var(--ink);border-radius:20px;padding:16px}.vi{color:#d6f3ec}.card .vi,.card small{color:var(--soft)}small{font-size:14px}
+.g{display:grid;gap:10px}.sun{background:var(--sun)}.pink{background:var(--pink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#095248}header img{width:44px;height:44px;border-radius:50%;object-fit:cover}header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#diem{background:var(--sun);color:#231a00;font-weight:800;border-radius:99px;padding:4px 14px}#tt{padding:8px 16px;background:var(--sai);color:#2a0a02;font-size:15px;font-weight:600;text-align:center}
+</style>
+<header><img src="co-sen.jpg" alt=""><b id="ai">Miss Sen</b><button id="gv" type="button" style="min-height:44px;font-size:14px;background:#0d6e64;color:#fff">Giáo viên</button><span id="diem" hidden>0</span></header>
+<div id="tt" hidden>Mất liên lạc với cô giáo, đang nối lại…</div>
+<style>
+input{width:100%;height:54px;border-radius:14px;border:2px solid #8fb9b1;background:#fff;color:var(--ink);padding:0 16px;font-size:18px}label{font-weight:600;display:grid;gap:6px}
+.op{display:flex;gap:12px;align-items:center;text-align:left;font-size:19px;min-height:64px}.op i{font-style:normal;font-weight:800;background:var(--nen);color:#fff;min-width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.op:is(.ok,.sai,.chon):disabled{opacity:1}.op.chon{background:var(--sun)}.op.ok{background:var(--ok)}.op.sai{background:var(--sai)}
+#mic{width:148px;height:148px;border-radius:50%;margin:6px auto;background:var(--pink);color:#33000f;font-size:18px;display:grid;place-content:center;justify-items:center;gap:6px}#mic svg{width:46px;height:46px}#mic.on{background:var(--sun);animation:n 1.1s infinite}@keyframes n{50%{box-shadow:0 0 0 18px #ffd23e44}}
+.tu{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:10px 14px}.tu span:first-child{font-size:36px;grid-row:1/3}.tu b{font-size:20px}.tu.nay{background:var(--sun)}.tu small{font-weight:400}
+.chu{display:flex;flex-wrap:wrap;gap:8px;min-height:60px}.chu button{min-height:48px;font-size:18px}#dong{background:#095248;border-radius:16px;padding:10px;align-content:flex-start}
+form.go{display:flex;gap:8px}form.go input{flex:1}.kq{font-size:22px;font-weight:800;text-align:center;border-radius:18px;padding:16px;color:var(--ink)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}ol li{display:flex;justify-content:space-between;background:var(--the);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:600}ol li.toi{background:var(--sun)}
+#con{height:10px;border-radius:9px;background:#095248;overflow:hidden}#con i{display:block;height:100%;background:var(--sun);width:100%}
+</style>
+<main id="m"></main>
+<script src="mqtt.min.js"></script><script src="baihoc.js"></script><script src="noi.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),thu=q.has('thu')||/^thu:/.test(window.name);
+const nho={get(k){try{return sessionStorage.getItem('hs_'+k)}catch{return null}},set(k,v){try{sessionStorage.setItem('hs_'+k,v)}catch{}}};
+let id=nho.get('id');if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');nho.set('id',id)}
+let ten=nho.get('ten')||(thu?'Nam':''),ma=(q.get('p')||(thu?window.name:'')||'').replace(/\D/g,'').slice(0,6),S=null,mang=null,vao=false,cuoi=0,khoa='',tl={},gv={mo:false,pin:'',ok:false},rec=null,nghe='',loi='',xepC=[],loiPin=false;
+/* tạo phần tử: chữ luôn đưa vào bằng textContent */
+const E=(t,o={},...c)=>{const e=document.createElement(t);for(const k in o)k==='on'?e.onclick=o[k]:k==='c'?e.className=o[k]:k in e?e[k]=o[k]:e.setAttribute(k,o[k]);e.append(...c.filter(x=>x!=null&&x!==false));return e};
+const gui=o=>mang?.gui({id,ten,...o});
+function ketNoi(){mang?.dong();mang=noiMang({vai:'hs',ma,nhan,tin:s=>{if(s==='ok'&&vao)gui({t:'vao'})}});vao=true;cuoi=Date.now();S=null;khoa='';ve()}
+function nhan(o){if(o.t==='pin'){if(o.id===id&&gv.mo){gv.ok=!!o.ok;loiPin=!o.ok;khoa='';ve()}return}if(!o.che)return;cuoi=Date.now();$('tt').hidden=true;const moi=!S;S=o;if(moi||!(id in(S.diem||{})))gui({t:'vao'});ve()}
+setInterval(()=>{if(!vao)return;gui({t:'song'});if(Date.now()-cuoi>16000&&S)$('tt').hidden=false},9000);
+addEventListener('pagehide',()=>vao&&gui({t:'ra'}));
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function batMic(xong){if(rec){try{rec.stop()}catch{}return}loi='';if(!Nghe){loi='Máy này không nhận giọng nói. Em gõ câu vào ô bên dưới nhé.';return ve(1)}
+ try{speechSynthesis.cancel()}catch{}const r=rec=new Nghe();r.lang='en-US';r.interimResults=true;nghe='';let chot='';r.onresult=e=>{nghe=[...e.results].map(x=>x[0].transcript).join(' ');if(e.results[e.results.length-1].isFinal)chot=nghe;const n=$('nghe');if(n)n.textContent=nghe};
+ r.onerror=e=>{loi=/not-allowed|service/.test(e.error)?'Em cho phép trang dùng micro, hoặc gõ câu bên dưới nhé.':e.error==='no-speech'?'Cô chưa nghe thấy. Em bấm rồi nói to hơn nhé.':'Chưa nghe được. Em thử lại nhé.'};r.onend=()=>{rec=null;const s=(chot||nghe).trim();if(s)xong(s);ve(1)};try{r.start()}catch{rec=null}ve(1)}
+const nutMic=(xong,tat)=>{const b=E('button',{id:'mic',type:'button',disabled:!!tat,on:()=>batMic(xong)});if(rec)b.className='on';b.innerHTML=MIC;b.append(E('span',{textContent:rec?'Đang nghe':'Bấm để nói'}));return b};
+const oGo=(xong,tat)=>{const i=E('input',{placeholder:'Hoặc gõ câu tiếng Anh',autocomplete:'off',id:'go',disabled:!!tat}),f=E('form',{c:'go'},i,E('button',{textContent:'Gửi',disabled:!!tat}));i.setAttribute('aria-label','Gõ câu tiếng Anh');f.onsubmit=e=>{e.preventDefault();const s=i.value.trim();if(s){i.value='';xong(s)}};return f};
+const loiNoi=()=>loi?E('p',{c:'card',textContent:loi}):null;
+
+function ve(ep){
+ const k=[vao,!!S,S?.che,S?.chu,S?.i,S?.buoc,S?.kq,S?.luot?.id,S?.mo,S?.vi,JSON.stringify(S?.nd||''),gv.mo,gv.ok,S?.che==='ket'?JSON.stringify(S.top):'',S?.che==='cho'?S.tong:''].join('|');if(k===khoa&&!ep)return;const doi=khoa.split('|').slice(2,6).join()!==k.split('|').slice(2,6).join();khoa=k;if(doi){loi='';nghe='';if(rec&&S?.buoc!=='nghe'&&S?.buoc!=='lam'){try{rec.abort()}catch{}rec=null}}
+ const go=$('go')?.value||'';const m=$('m');$('ai').textContent=ten&&vao?ten:CO.ten;$('diem').hidden=!S;if(S)$('diem').textContent=(S.diem?.[id]||0)+' điểm';
+ const b=S&&BAI.find(x=>x.id===S.chu),H=[];
+ if(gv.mo)H.push(...giaoVien(b));
+ else if(!vao){const t=E('input',{id:'ten',value:ten,maxLength:16,placeholder:'Tên gọi ở lớp',autocomplete:'off'}),p=E('input',{id:'phong',value:ma,inputMode:'numeric',maxLength:7,placeholder:'6 chữ số'}),f=E('form',{c:'g'},E('label',{},'Tên của em',t),E('label',{},'Mã phòng',p),E('button',{c:'sun',textContent:'Vào lớp'}));
+  f.onsubmit=e=>{e.preventDefault();const n=p.value.replace(/\D/g,'');if(!t.value.trim())return t.focus();if(n.length!==6)return p.focus();ten=t.value.trim().slice(0,16);nho.set('ten',ten);ma=n;ketNoi()};
+  H.push(E('h1',{textContent:'Hello!'}),E('p',{c:'vi',textContent:'Nhập tên và mã phòng đang hiện cạnh cô giáo.'}),f,E('p',{c:'vi',textContent:'Chỉ ghi tên gọi, không ghi họ tên đầy đủ, lớp hay số điện thoại.'}))}
+ else if(!S)H.push(E('h1',{textContent:'Đang vào lớp…'}),E('p',{c:'vi',textContent:'Nếu chờ lâu, em kiểm tra lại mã phòng '+ma+' và mạng Internet.'}),E('button',{textContent:'Nhập lại mã phòng',on:()=>{mang?.dong();mang=null;vao=false;ve(1)}}));
+ else if(S.che==='cho'||S.che==='ket'){
+  if(S.che==='ket'){H.push(E('h1',{textContent:'Well done!'}),E('p',{c:'vi',textContent:`Em được ${S.diem?.[id]||0} điểm.`}),E('ol',{},...(S.top||[]).map(([t,d],i)=>E('li',{c:t===ten?'toi':''},E('span',{textContent:`${i+1}. ${t}`}),E('span',{textContent:String(d)})))))}
+  else H.push(E('h1',{textContent:`Hi, ${ten}!`}),E('p',{c:'vi',textContent:`Em đã vào lớp cùng ${Math.max(0,(S.tong||1)-1)} bạn khác.`}));
+  if(S.mo){for(const x of BAI)H.push(E('div',{c:'card g'},E('h2',{textContent:x.en}),E('small',{textContent:x.vi}),E('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px'},...[['noi','Trò chuyện','pink'],['bai','Bài tập','sun']].map(([a,n,c])=>E('button',{c,textContent:n,on:()=>gui({t:'chon',che:a,chu:x.id})})))))}
+  else H.push(E('p',{c:'card',textContent:'Em chờ thầy cô bắt đầu nhé.'}))}
+ else if(S.che==='tu'){H.push(E('h1',{textContent:b.en}),E('p',{c:'vi',textContent:'Nhắc lại theo cô. Chạm vào từ để nghe lại trên máy em.'}),...b.tu.map((w,i)=>{const e=E('button',{type:'button',c:'tu'+(i===S.i?' nay':''),on:()=>docAnh(w.e,.85)},E('span',{textContent:w.h}),E('b',{textContent:w.e}),E('small',{textContent:'Nghe'}),E('small',{textContent:w.i+'  '+w.v}));return e}))}
+ else if(S.che==='noi'){const c=b.noi[S.i],toi=S.luot?.id===id,nb=S.luot&&!toi,duoc=S.buoc==='nghe'&&!nb,noi=s=>{gui({t:'noi',text:s});loi=''};
+  H.push(E('div',{c:'card g'},E('h2',{textContent:c.q}),S.vi?E('p',{c:'vi',textContent:c.v}):null,E('small',{textContent:'Gợi ý: '+c.g})));
+  if(S.nd)H.push(E('div',{c:'card'},E('small',{textContent:S.nd.ai+':'}),E('p',{textContent:S.nd.cau,style:'font-weight:600'})),S.nd.sua?E('div',{c:'card sun'},E('small',{textContent:'We say:'}),E('p',{textContent:S.nd.sua,style:'font-weight:800'})):null);
+  H.push(E('p',{c:'vi',style:'text-align:center;font-weight:600',textContent:nb?`${S.luot.ten} đang nói, em chờ một chút nhé.`:duoc?'Đến lượt em! Nói với cô nhé.':'Cô đang nói, em lắng nghe nhé.'}));
+  const n=nutMic(noi,!duoc);const cu=n.onclick;n.onclick=()=>{if(!rec)gui({t:'gio'});cu()};H.push(n,E('p',{id:'nghe',textContent:nghe,style:'text-align:center;min-height:26px;font-weight:600'}),loiNoi(),oGo(noi,!duoc),
+   E('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px'},E('button',{textContent:'Cô nhắc lại',disabled:!duoc,on:()=>noi('Can you repeat, please?')}),E('button',{textContent:'Nói chậm hơn',disabled:!duoc,on:()=>noi('Slowly, please.')})))}
+ else if(S.che==='bai'){const c=b.bai[S.i],ks=S.chu+S.i,da=tl[ks],lam=S.buoc==='lam'&&da===undefined,tra=v=>{tl[ks]=v;gui({t:'tl',i:S.i,v});ve(1)};if(S.buoc==='chuan')delete tl[ks];if(S.buoc==='chuan')xepC=[];
+  H.push(E('p',{c:'vi',style:'font-weight:600',textContent:`Bài ${S.i+1}/${b.bai.length}`}));if(S.buoc==='lam')H.push(E('div',{id:'con'},E('i')));
+  if(c.lc){H.push(E('div',{c:'card g'},E('h2',{textContent:c.q}),S.vi&&c.v?E('p',{c:'vi',textContent:c.v}):null,c.k==='nghe'?E('small',{textContent:'Nghe cô đọc rồi chọn.'}):null));c.lc.forEach((t,i)=>H.push(E('button',{type:'button',disabled:!lam,c:'op'+(S.kq?(i===c.d?' ok':i===da?' sai':''):i===da?' chon':''),on:()=>tra(i)},E('i',{textContent:'ABC'[i]}),E('span',{textContent:t}))))}
+  else if(c.k==='xep'){const tron=[...c.ds.keys()].sort((a,z)=>c.ds[a].length-c.ds[z].length||(c.ds[a]<c.ds[z]?-1:1));H.push(E('div',{c:'card g'},E('h2',{textContent:c.v}),E('small',{textContent:'Chạm từng từ theo đúng thứ tự. Chạm lại để bỏ ra.'})),E('div',{id:'dong',c:'chu'},...xepC.map(i=>E('button',{type:'button',c:'sun',textContent:c.ds[i],disabled:!lam,on:()=>{xepC=xepC.filter(x=>x!==i);ve(1)}}))),E('div',{c:'chu'},...tron.filter(i=>!xepC.includes(i)).map(i=>E('button',{type:'button',textContent:c.ds[i],disabled:!lam,on:()=>{xepC.push(i);ve(1)}}))),E('button',{c:'pink',textContent:'Gửi câu trả lời',disabled:!lam||xepC.length<c.ds.length,on:()=>tra(xepC.map(i=>c.ds[i]).join(' '))}))}
+  else{H.push(E('div',{c:'card g'},E('h2',{textContent:c.cau}),S.vi?E('p',{c:'vi',textContent:c.v}):null,E('button',{type:'button',style:'background:#d9f3ec',textContent:'Nghe mẫu',on:()=>docAnh(c.cau,.85)})),nutMic(tra,!lam),E('p',{id:'nghe',textContent:da!==undefined?'Máy nghe được: '+da:nghe,style:'text-align:center;min-height:26px;font-weight:600'}),loiNoi(),lam&&(!Nghe||loi)?oGo(tra):null)}
+  if(S.kq){const ok=da!==undefined&&chamBai(c,da);H.push(E('div',{c:'kq',style:`background:var(--${ok?'ok':da===undefined?'the':'sai'})`,textContent:ok?'Correct! Đúng rồi!':da===undefined?'Hết giờ rồi. Câu sau nhanh tay nhé!':c.k==='noi'?'Máy chưa nghe đủ câu. Lần sau thử lại nhé!':'Chưa đúng, xem lại đáp án nhé.'}),c.k==='xep'?E('p',{c:'card',textContent:'Đáp án: '+c.ds.join(' ')+'.',style:'font-weight:600'}):null)}
+  else if(da!==undefined)H.push(E('p',{c:'vi',style:'text-align:center;font-weight:600',textContent:'Đã gửi. Chờ các bạn khác nhé.'}))}
+ m.replaceChildren(...H.filter(Boolean));if(go&&$('go'))$('go').value=go;if(doi&&S?.buoc==='lam')demGio()}
+let gio=0;function demGio(){clearInterval(gio);const b=Date.now(),t=(S.con||25)*1000;gio=setInterval(()=>{const e=$('con')?.firstChild,p=1-(Date.now()-b)/t;if(S?.buoc!=='lam'||p<=0)clearInterval(gio);if(e)e.style.width=Math.max(0,p*100)+'%'},250)}
+/* Giáo viên điều khiển từ điện thoại */
+function giaoVien(b){const dong=E('button',{textContent:'Về trang học sinh',on:()=>{gv.mo=false;ve(1)}});if(!vao||!S)return[E('h1',{textContent:'Dành cho giáo viên'}),E('p',{c:'vi',textContent:'Thầy cô vào phòng như học sinh trước, rồi bấm lại nút Giáo viên.'}),dong];
+ if(!gv.ok){const p=E('input',{id:'mpin',inputMode:'numeric',maxLength:4,placeholder:'4 chữ số'}),f=E('form',{c:'g'},E('label',{},'Mã giáo viên (hiện dưới màn hình cô giáo)',p),loiPin?E('p',{c:'card',textContent:'Mã chưa đúng.'}):null,E('button',{c:'sun',textContent:'Mở bảng điều khiển'}));f.onsubmit=e=>{e.preventDefault();gv.pin=p.value.trim();gui({t:'dk',pin:gv.pin,lenh:'kiem'})};return[E('h1',{textContent:'Dành cho giáo viên'}),f,dong]}
+ const L=(lenh,o={})=>gui({t:'dk',pin:gv.pin,lenh,...o});
+ return[E('h1',{textContent:'Điều khiển lớp'}),E('p',{c:'vi',textContent:`${S.tong} máy trong phòng. Đang ở: ${{cho:'phòng chờ',tu:'từ vựng',noi:'trò chuyện',bai:'bài tập',ket:'kết quả'}[S.che]}, ${b.vi}.`}),...BAI.map(x=>E('div',{c:'card g'},E('b',{textContent:x.vi}),E('div',{style:'display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px'},...[['noi','Nói','pink'],['tu','Từ',''],['bai','Bài','sun']].map(([a,n,c])=>E('button',{c,textContent:n,style:c?'':'background:#d9f3ec',on:()=>L(a,{chu:x.id})}))))),E('button',{textContent:'Về phòng chờ',on:()=>L('cho')}),E('button',{textContent:'Học sinh tự chọn bài: '+(S.mo?'đang bật':'đang tắt'),on:()=>L('bat',{k:'mo',v:!S.mo})}),E('button',{textContent:'Phụ đề tiếng Việt: '+(S.vi?'đang bật':'đang tắt'),on:()=>L('bat',{k:'vi',v:!S.vi})}),dong]}
+$('gv').onclick=()=>{gv.mo=!gv.mo;loiPin=false;ve(1)};
+if(thu||(ten&&ma.length===6&&nho.get('id')&&nho.get('ten')))ketNoi();else ve();
+}
+</script></body></html>
