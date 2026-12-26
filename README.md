@@ -49,4 +49,8 @@ Hai trang nối nhau qua máy chủ MQTT công cộng, địa chỉ ở cuối `
 - Khi dùng chính thức, nên đổi sang máy chủ MQTT riêng (địa chỉ phải là `wss://`).
 
 ## Giọng nói
-Nhận giọng nói và đọc tiếng Anh dùng chức năng có sẵn của trình duyệt. Trên Chrome, âm thanh có thể được gửi tới Google để nhận dạng. Phần này chỉ kiểm tra em nói đủ từ hay chưa, không phải điểm phát âm.
+- **Giọng cô** được thu sẵn trong `giong-vi.js` và `giong-en.js`, nên máy không có giọng đọc vẫn nghe được. Câu mới thầy cô tự thêm trong `baihoc.js` sẽ đọc bằng giọng có sẵn của máy.
+- **Không nghe tiếng:** tăng âm lượng **đa phương tiện** (không phải chuông), kiểm tra loa Bluetooth, rồi vào **Cài đặt > Thử tiếng**.
+- Nhận giọng nói dùng chức năng của trình duyệt; trên Chrome, âm thanh có thể được gửi tới Google để nhận dạng. Phần này chỉ kiểm tra em nói đủ từ hay chưa, không phải điểm phát âm.
+
+Nguồn giọng: tiếng Việt từ mô hình Piper huấn luyện trên bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0); tiếng Anh từ mô hình Kokoro (Apache 2.0).

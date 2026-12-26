@@ -204,7 +204,7 @@ function animate(dt,t){
  c.locks.forEach((l,i)=>{l.rotation.z=Math.sin(t*2+i)*.03-c.turn*.03;l.rotation.x=c.w*lz*.12+Math.sin(P*2)*.05*c.w});
  // chớp mắt và khẩu hình
  c.blink-=dt;if(c.blink<-.17)c.blink=2.2+Math.random()*3;EX.blink.value=c.blink<0?clamp(1.35*Math.sin(-c.blink/.17*Math.PI),0,1):0;
- const M_=EX.mouth.value;c.mt=(c.mt||0)-dt;if(c.talk&&c.mt<0){c.mt=.13+Math.random()*.09;c.ms=c.ms!==0?0:Math.random()<.8?2:3}if(!c.talk)c.ms=c.mood??1;
+ const M_=EX.mouth.value;c.mt=(c.mt||0)-dt;if(c.talk&&c.am!=null){if(c.mt<0){c.mt=.075;c.ms=c.am>.42?2:c.am>.16?(Math.random()<.35?3:2):0}}else if(c.talk&&c.mt<0){c.mt=.13+Math.random()*.09;c.ms=c.ms!==0?0:Math.random()<.8?2:3}if(!c.talk)c.ms=c.mood??1;
  const k=1-Math.exp(-30*dt);M_.x+=((c.ms===1?1:0)-M_.x)*k;M_.y+=((c.ms===2?1:0)-M_.y)*k;M_.z+=((c.ms===3?1:0)-M_.z)*k;
  c.root.updateMatrixWorld(true);cloth(dt,t)}
 const handW=(a,o=V())=>a.h.localToWorld(o.set(0,-.09,0));
