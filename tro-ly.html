@@ -6,7 +6,7 @@
 :root{color-scheme:dark;--ink:#f4f1e8;--soft:#b9c4bf;--teal:#2fd0b8;--pink:#ff9ec0;--sun:#ffd23e}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:#000;color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;height:100dvh}
 button,input,select{font:inherit;color:inherit}button{min-height:46px;border:0;border-radius:10px;padding:0 18px;background:#1f2c2a;cursor:pointer}button:hover{background:#2d3e3b}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}[hidden]{display:none!important}
-#stage{position:relative;height:100%;overflow:hidden}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}body.holo.flip #stage{transform:scaleX(-1)}body.im{cursor:none}
+#stage{position:relative;height:100%;overflow:hidden}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}body.holo.flip #stage{transform:scaleX(-1)}body.holo:not(.mo) #sub{bottom:4.5vh}body.im{cursor:none}
 #sub{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(980px,94%);text-align:center;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none}#cap{margin:0;font-weight:600;font-size:clamp(18px,2.4vw,30px);line-height:1.28}#capvi{margin:4px 0 0;color:#ffe28a;font-size:clamp(14px,1.5vw,18px)}
 #tai{position:absolute;left:18px;top:16px;background:var(--pink);color:#33000f;font-weight:600;padding:6px 14px;border-radius:99px;font-size:15px}#tai.nghi{background:#33403d;color:var(--ink)}
 #cd{position:fixed;right:14px;top:12px;z-index:4;transition:opacity .3s}body.im #cd{opacity:0;pointer-events:none}
