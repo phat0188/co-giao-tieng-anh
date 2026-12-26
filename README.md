@@ -48,6 +48,9 @@ Hai trang nối nhau qua máy chủ MQTT công cộng, địa chỉ ở cuối `
 - Chỉ dùng tên gọi, không nhập họ tên đầy đủ hay thông tin riêng.
 - Khi dùng chính thức, nên đổi sang máy chủ MQTT riêng (địa chỉ phải là `wss://`).
 
+## Trợ lý cô Sen (dành cho người lớn)
+Trang `tro-ly.html` cho người từ 18 tuổi trò chuyện trực tiếp với cô bằng Gemini Live: thời tiết, tra cứu, hẹn giờ, kể chuyện, đố vui. Khóa Gemini nhập trên trang và chỉ lưu trong trình duyệt của máy đó, **không ghi khóa vào mã nguồn**. Trang học sinh không dùng Gemini. Thời tiết: Open-Meteo.com (CC BY 4.0). Tra cứu: Wikipedia tiếng Việt (CC BY-SA).
+
 ## Giọng nói
 - **Giọng cô** được thu sẵn trong `giong-vi.js` và `giong-en.js`, nên máy không có giọng đọc vẫn nghe được. Câu mới thầy cô tự thêm trong `baihoc.js` sẽ đọc bằng giọng có sẵn của máy.
 - **Không nghe tiếng:** tăng âm lượng **đa phương tiện** (không phải chuông), kiểm tra loa Bluetooth, rồi vào **Cài đặt > Thử tiếng**.

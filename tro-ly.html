@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Trợ lý cô Sen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#000000">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f1e8;--soft:#b9c4bf;--teal:#2fd0b8;--pink:#ff9ec0;--sun:#ffd23e}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:#000;color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;height:100dvh}
+button,input,select{font:inherit;color:inherit}button{min-height:46px;border:0;border-radius:10px;padding:0 18px;background:#1f2c2a;cursor:pointer}button:hover{background:#2d3e3b}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}[hidden]{display:none!important}
+#stage{position:relative;height:100%;overflow:hidden}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}body.holo.flip #stage{transform:scaleX(-1)}body.im{cursor:none}
+#sub{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(980px,94%);text-align:center;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none}#cap{margin:0;font-weight:600;font-size:clamp(18px,2.4vw,30px);line-height:1.28}#capvi{margin:4px 0 0;color:#ffe28a;font-size:clamp(14px,1.5vw,18px)}
+#tai{position:absolute;left:18px;top:16px;background:var(--pink);color:#33000f;font-weight:600;padding:6px 14px;border-radius:99px;font-size:15px}#tai.nghi{background:#33403d;color:var(--ink)}
+#cd{position:fixed;right:14px;top:12px;z-index:4;transition:opacity .3s}body.im #cd{opacity:0;pointer-events:none}
+.tam{position:fixed;inset:0;z-index:5;overflow:auto;background:#000b;display:grid;padding:20px 16px;align-items:end;justify-items:center}
+.hop{background:#0f1716;border:1px solid #33403d;border-radius:18px;padding:22px;width:min(560px,100%);display:grid;gap:14px}.hop h1{margin:0;font-size:25px;line-height:1.25}.hop p{margin:0;color:var(--soft);font-size:15px}
+label{display:grid;gap:5px;font-weight:600}label.o{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px;cursor:pointer}.o input{width:24px;height:24px;flex:none;accent-color:var(--teal)}
+.hop input:not([type=checkbox]),select{width:100%;height:48px;border-radius:10px;border:1px solid #50625d;background:#000;padding:0 14px}.hang{display:flex;gap:10px;flex-wrap:wrap}.hang>*{flex:1 1 180px}
+.chinh{background:var(--sun);color:#231a00;font-weight:800}.chinh:hover{background:#ffe07a}#bd{min-height:60px;font-size:21px}#loi{color:#ffb0a6}#loi:empty{display:none}
+</style></head><body class="im">
+<main id="stage"><span id="tai" hidden></span><div id="sub" aria-live="polite"><p id="cap"></p><p id="capvi"></p></div></main>
+<button id="cd" type="button" hidden>Cài đặt</button>
+<div class="tam" id="vao"><form class="hop" id="fv"><h1>Trò chuyện với cô Sen</h1><p>Cô trả lời bằng Gemini, xem giúp thời tiết, tra cứu, hẹn giờ, kể chuyện, đố vui.</p>
+<label>Khóa Gemini<input id="khoa" type="password" autocomplete="off" spellcheck="false"></label><button type="button" id="muon" hidden>Dùng khóa đã lưu của Tí trên máy này</button>
+<label class="o"><input type="checkbox" id="hopho"> Chiếu vào hộp hologram</label><label class="o"><input type="checkbox" id="lon"> Người dùng từ 18 tuổi trở lên</label>
+<p id="loi" role="alert"></p><button class="chinh" id="bd">Bắt đầu</button><p>Khóa chỉ lưu trong trình duyệt của máy này. Google không cho dùng Gemini trong ứng dụng dành cho người dưới 18 tuổi, nên trang này không dùng cho học sinh.</p></form></div>
+<div class="tam" id="bcd" hidden><div class="hop"><h1>Cài đặt</h1>
+<div class="hang"><label>Cô gọi mình là<input id="s-goi" maxlength="30"></label><label>Nơi xem thời tiết<input id="s-noi" maxlength="60"></label></div>
+<div class="hang"><label>Giọng<select id="s-giong"><option>Leda</option><option>Sulafat</option><option>Achernar</option><option>Vindemiatrix</option><option>Aoede</option><option>Callirrhoe</option></select></label><label>Khóa Gemini<input id="s-khoa" type="password" autocomplete="off"></label></div>
+<div class="hang"><label class="o"><input type="checkbox" id="s-holo"> Chiếu hologram</label><label class="o"><input type="checkbox" id="s-flip"> Lật gương</label><label class="o"><input type="checkbox" id="s-ngat"> Được ngắt lời cô</label><label class="o"><input type="checkbox" id="s-phude"> Hiện phụ đề</label></div>
+<form id="fg" class="hang"><input id="go" placeholder="Gõ thay cho nói" aria-label="Gõ thay cho nói" autocomplete="off"><button>Gửi</button></form>
+<p id="ct"></p><div class="hang"><button type="button" id="bnghi">Cho cô nghỉ</button><button type="button" class="chinh" id="dong">Xong</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="cogiao-anh.js"></script><script src="noi.js"></script><script src="loa.js"></script><script src="co.js"></script>
+<script>
+/* TRỢ LÝ CÔ SEN: dành cho người lớn. Trò chuyện trực tiếp với Gemini Live, khóa lưu trong máy. Trang học sinh (index.html, hoc.html) không dùng trang này. */
+const kho={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const CD=Object.assign({khoa:'',goi:'thầy',noi:'Cần Thơ',giong:'Leda',mh:'gemini-3.8-live',holo:false,flip:true,ngat:true,phude:true,kieu:0},kho.get('tl_cd',{})),luu=()=>kho.set('tl_cd',CD);
+const MAY=window.MAY_CHU||'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',WEB=window.MAY_WEB||'https://generativelanguage.googleapis.com/v1beta/';
+let daVao=false,B=null,lucNoi=0;
+
+/* ═════ CỬ CHỈ ═════ */
+const camP=()=>cam.position.clone(),cho_=()=>B?[-.85,.28,.28]:[0,.2,0];
+const moiTay=()=>{hand(1,'local',V(.29,.2,.21),{curl:.12,k:5.5,pose:'present'});hand(-1,'hip')};
+/* nhịp sống của cô: đang nói thì đổi tay, đang nghe thì đứng yên, lâu lâu dạo vài bước */
+async function song(k=begin()){C.look=camP();for(let lan=0;;lan++){const[x,z,g]=cho_();if(Math.hypot(C.pos.x-x,C.pos.z-z)>.3){await walk(x,z,k)}C.face=g;
+ if(C.talk){const q=Math.random();C.mood=q>.6?2:null;if(B&&q<.35)moiTay();else if(q<.7){hand(1,'talk',null,{curl:.15});hand(-1,q<.5?'hip':'rest')}else{hand(1,'talk',null,{curl:.1});hand(-1,'talk',null,{curl:.1})}const h=now+1.6+Math.random()*1.6;await until(()=>now>h||!C.talk,k)}
+ else{C.mood=null;rest();if(lan%3===1)hand(-1,'hip');if(L.nghi&&!B&&lan%4===3){await walk((Math.random()-.5)*1.1,.1+Math.random()*.2,k,{v:.5});C.face=0}const h=now+3+Math.random()*3;await until(()=>now>h||C.talk,k)}}}
+const DIEN={
+ vay:async k=>{C.mood=2;hand(1,'wave',null,{curl:.05});await wait(1.9,k)},
+ vo_tay:async k=>{C.mood=2;for(const q of[-1,1])hand(q,'clap',null,{curl:.05,k:12});await wait(2,k)},
+ hoan_ho:async k=>{C.mood=2;C.hop=1;burst(C.pos.x+.3,1.7,.5);for(const q of[-1,1])hand(q,'cheer',null,{curl:.05,k:10});await wait(1.8,k);C.hop=0},
+ xoay_ao_dai:async k=>{C.mood=2;C.look=null;hand(1,'cheer',null,{curl:.1});hand(-1,'hip');const a=C.yaw;await tween(2.8,u=>C.face=a+u*Math.PI*2,k);C.face=a;C.look=camP();await wait(.6,k)},
+ mua:async k=>{C.mood=2;for(let i=0;i<4;i++){const s=i%2?1:-1;hand(s,'cheer',null,{curl:.1,k:4});hand(-s,'talk',null,{curl:.1,k:4});await walk(C.pos.x+s*.22,C.pos.z,k,{v:.45,face:s*.35});await wait(.5,k)}C.face=0},
+ suy_nghi:async k=>{hand(1,'think',null,{curl:.55});hand(-1,'hip');await wait(2.2,k)}};
+async function dien(t){const f=DIEN[t];if(!f)return;const k=begin();C.face=cho_()[2];C.look=camP();await f(k);C.mood=null;rest();return song(k)}
+
+/* ═════ BẢNG SÁNG ═════ */
+const bc=document.createElement('canvas');bc.width=1200;bc.height=900;const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;bt.anisotropy=8;
+const bang=new T.Mesh(new T.PlaneGeometry(1.98,1.485),new T.MeshBasicMaterial({map:bt,transparent:true,depthWrite:false,opacity:0}));bang.position.set(.68,1.3,-.05);bang.rotation.y=-.08;scene.add(bang);
+function dong(g,s,w,co,nang=400){g.font=`${nang} ${co}px ${F}`;const r=[];let l='';for(const t of String(s).split(/\s+/)){if(l&&g.measureText(l+' '+t).width>w){r.push(l);l=t}else l=l?l+' '+t:t}if(l)r.push(l);return r}
+function vua(g,s,x,y,w,h,to,be,{mau='#fff',nang=400,giua=0}={}){let co=to,L;for(;;co-=2){L=dong(g,s,w,co,nang);if(L.length*co*1.32<=h||co<=be)break}const n=Math.max(1,Math.floor(h/(co*1.32)));if(L.length>n){L=L.slice(0,n);L[n-1]=L[n-1].replace(/\s*\S*$/,'')+'…'}g.fillStyle=mau;g.textAlign=giua?'center':'left';L.forEach((l,i)=>g.fillText(l,giua?x+w/2:x,y+co+i*co*1.32));return y+L.length*co*1.32}
+const TT=c=>c===0?['☀️','Trời quang']:c<3?['🌤️','Ít mây']:c===3?['☁️','Nhiều mây']:c<50?['🌫️','Sương mù']:c<60?['🌦️','Mưa phùn']:c<70||c>79&&c<83?['🌧️','Có mưa']:c<80?['🌨️','Có tuyết']:['⛈️','Mưa dông'];
+function ve(){const g=bc.getContext('2d');g.clearRect(0,0,1200,900);if(!B)return;const o=(x,y,w,h,m,r=30)=>{rr(g,x,y,w,h,r);g.fillStyle=m;g.fill()};g.textBaseline='alphabetic';o(0,0,1200,900,'#0f3c37',40);o(0,0,1200,116,'#2fd0b8',40);g.fillRect(0,70,1200,46);vua(g,B.td,45,20,1110,76,54,30,{mau:'#00211c',nang:800});
+ if(B.k==='chu'){let y=150;const h=720/B.ds.length;for(const s of B.ds){const e=vua(g,s,95,y,1050,h-14,46,26);g.fillStyle='#ffd23e';g.beginPath();g.arc(58,y+30,9,0,7);g.fill();y=Math.max(e+18,y+40)}}
+ else if(B.k==='tt'){const n=B.nay,t=TT(n.weather_code);g.textAlign='center';g.fillStyle='#fff';g.font='170px '+F;g.fillText(t[0],210,350);vua(g,Math.round(n.temperature_2m)+'°',390,150,360,190,150,80,{nang:800});vua(g,t[1],400,345,360,50,36,24,{mau:'#ffe28a',nang:600});
+  [`Cảm giác như ${Math.round(n.apparent_temperature)}°`,`Độ ẩm ${n.relative_humidity_2m}%`,`Gió ${Math.round(n.wind_speed_10m)} km/giờ`].forEach((s,i)=>vua(g,s,770,175+i*66,390,56,36,24));
+  B.ngay.forEach((d,i)=>{const x=40+i*226;o(x,470,214,390,'#0a2926',26);vua(g,d.ten,x,490,214,50,32,22,{nang:600,giua:1});g.font='92px '+F;g.textAlign='center';g.fillStyle='#fff';g.fillText(TT(d.ma)[0],x+107,640);vua(g,`${d.cao}° / ${d.thap}°`,x,670,214,56,38,24,{nang:800,giua:1});vua(g,`Mưa ${d.mua}%`,x,740,214,50,30,22,{mau:'#9fe3ff',giua:1})})}
+ else if(B.k==='wiki'){let w=1110;if(B.anh){const a=B.anh,s=Math.min(400/a.width,560/a.height);g.drawImage(a,1155-a.width*s,150,a.width*s,a.height*s);w=1080-a.width*s}vua(g,B.tx,45,140,w,660,40,26);vua(g,'Nguồn: Wikipedia tiếng Việt',45,835,1100,40,26,22,{mau:'#a8cfc7'})}
+ else if(B.k==='do'){const y=Math.max(330,vua(g,B.q,45,140,1110,190,54,30,{nang:800})+20),h=Math.min(130,(870-y)/B.lc.length-16);B.lc.forEach((s,i)=>{const d=B.dung===i;o(45,y+i*(h+16),1110,h,d?'#2fd08a':B.dung!=null?'#17302c':'#1f6f64',24);vua(g,'ABCD'[i]+'.  '+s,80,y+i*(h+16)+(h-62)/2,1040,62,44,24,{mau:d?'#06180f':'#fff',nang:600})})}
+ else if(B.k==='gio'){const s=Math.max(0,Math.ceil((B.den-Date.now())/1000)),h=Math.floor(s/3600);vua(g,(h?h+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),40,280,1120,330,270,120,{nang:800,giua:1,mau:'#ffd23e'})}
+ else if(B.k==='dh'){const d=new Date();vua(g,d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),40,220,1120,330,300,120,{nang:800,giua:1,mau:'#ffd23e'});vua(g,d.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),40,640,1120,80,52,30,{giua:1})}
+ bt.needsUpdate=true}
+let hetBang=0;function moBang(b,giay=60){B=b;hetBang=giay?now+giay:0;ve();guard(song())}
+function dongBang(){if(!B)return;B=null;guard(song())}
+document.fonts?.load('800 40px "Be Vietnam Pro"','Tốc ữ').then(ve).catch(()=>{});
+
+/* ═════ VIỆC CÔ LÀM ĐƯỢC ═════ */
+const S_=(d,e)=>({type:'STRING',description:d,...(e?{enum:e}:{})}),ds=d=>({type:'ARRAY',items:{type:'STRING'},description:d}),ham=(name,description,properties,required)=>({name,description,...(properties?{parameters:{type:'OBJECT',properties,required:required||[]}}:{})});
+const LENH=[
+ ham('thoi_tiet','Lấy thời tiết thật hiện tại và 5 ngày tới, đồng thời hiện lên bảng. Luôn gọi khi được hỏi về thời tiết.',{noi:S_('tên nơi; bỏ trống là nơi ở của người dùng')}),
+ ham('tra_cuu','Tra Wikipedia tiếng Việt và hiện tóm tắt kèm hình lên bảng. Dùng khi được hỏi về người, địa danh, con vật, sự kiện, khái niệm.',{tu_khoa:S_('tên mục cần tra')},['tu_khoa']),
+ ham('hien_bang','Hiện nội dung ngắn lên bảng: công thức nấu ăn, danh sách, các bước, từ vựng, tóm tắt.',{tieu_de:S_('tiêu đề ngắn'),dong:ds('tối đa 7 dòng ngắn')},['tieu_de','dong']),
+ ham('do_vui','Đố vui trắc nghiệm trên bảng. Lần đầu gọi không có dap_an. Khi người dùng trả lời xong thì gọi lại cùng câu đó, kèm dap_an để mở đáp án.',{cau_hoi:S_('câu hỏi'),lua_chon:ds('2 đến 4 lựa chọn'),dap_an:S_('chữ của đáp án đúng',['A','B','C','D'])},['cau_hoi','lua_chon']),
+ ham('hen_gio','Đếm ngược rồi báo khi hết giờ.',{phut:{type:'NUMBER',description:'số phút'},viec:S_('việc cần nhắc')},['phut']),
+ ham('xem_gio','Hiện đồng hồ và ngày tháng lên bảng.'),ham('dong_bang','Cất bảng đi.'),
+ ham('cu_chi','Làm một động tác hợp với câu chuyện.',{kieu:S_('vay: vẫy tay; vo_tay; hoan_ho: nhảy lên ăn mừng; xoay_ao_dai: xoay một vòng khoe áo dài; mua: múa nhẹ; suy_nghi',Object.keys(DIEN))},['kieu']),
+ ham('di_nghi','Người dùng tạm biệt hoặc bảo cô nghỉ. Chào tạm biệt trước rồi mới gọi.')];
+const lay=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(12000)});if(!r.ok)throw Error(r.status);return r.json()},bo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+let hen=null;
+async function lam(ten,a){try{switch(ten){
+ case'thoi_tiet':{const q=(a.noi||CD.noi).trim();const tim=async t=>(await lay(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(t)}&count=1&language=vi`)).results?.[0];const n=await tim(q)||await tim(bo(q));if(!n)return'Không tìm thấy nơi '+q;
+  const d=await lay(`https://api.open-meteo.com/v1/forecast?latitude=${n.latitude}&longitude=${n.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto`),D=d.daily;
+  const ngay=D.time.map((t,i)=>({ten:i?new Date(t+'T12:00').toLocaleDateString('vi-VN',{weekday:'long'}):'Hôm nay',ma:D.weather_code[i],cao:Math.round(D.temperature_2m_max[i]),thap:Math.round(D.temperature_2m_min[i]),mua:D.precipitation_probability_max[i]??0}));moBang({k:'tt',td:'Thời tiết '+n.name,nay:d.current,ngay},45);
+  return JSON.stringify({noi:n.name+', '+(n.admin1||n.country||''),hien_tai:{nhiet_do:d.current.temperature_2m,cam_giac:d.current.apparent_temperature,do_am:d.current.relative_humidity_2m,troi:TT(d.current.weather_code)[1]},du_bao:ngay.map(x=>({...x,ma:TT(x.ma)[1]}))})}
+ case'tra_cuu':{const W='https://vi.wikipedia.org/w/api.php?origin=*&format=json&action=query&',j=await lay(W+`generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(a.tu_khoa)}&prop=extracts|pageimages&exintro=1&explaintext=1&exchars=1100&piprop=thumbnail&pithumbsize=600&redirects=1`),p=Object.values(j.query?.pages||{})[0];if(!p?.extract)return'Wikipedia không có mục này. Nói rõ là chưa tra được, đừng bịa.';
+  const b={k:'wiki',td:p.title,tx:p.extract.replace(/\s+/g,' ').slice(0,700),anh:null};if(p.thumbnail){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{b.anh=i;if(B===b)ve()};i.src=p.thumbnail.source}moBang(b,75);return`${p.title}: ${p.extract}`}
+ case'hien_bang':moBang({k:'chu',td:a.tieu_de||'',ds:(a.dong||[]).slice(0,7).map(String)},120);return'Đã hiện.';
+ case'do_vui':{const lc=(a.lua_chon||[]).slice(0,4).map(s=>String(s).replace(/^[A-D][.)]\s*/,'')),d='ABCD'.indexOf(a.dap_an||'x');if(!lc.length)return'Thiếu lựa chọn.';moBang({k:'do',td:'Đố vui',q:a.cau_hoi,lc,dung:d>=0?d:null},d>=0?25:180);if(d>=0)burst(.5,1.5,.5);return d>=0?'Đã mở đáp án.':'Đã hiện câu hỏi, chờ người dùng trả lời.'}
+ case'hen_gio':{const m=Math.min(600,Math.max(.1,+a.phut||0));hen={den:Date.now()+m*60000,viec:a.viec||'hẹn giờ'};moBang({k:'gio',td:hen.viec,den:hen.den},m<=10?m*60+5:20);return`Đã hẹn ${m} phút.`}
+ case'xem_gio':moBang({k:'dh',td:'Bây giờ là'},30);return new Date().toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'short'});
+ case'dong_bang':dongBang();return'Đã cất.';
+ case'cu_chi':guard(dien(a.kieu));return'Đang làm.';
+ case'di_nghi':L.sapNghi=true;return'Được.'}return'Không có việc này.'}catch{return'Chưa lấy được thông tin vì mạng lỗi. Nói thật là chưa xem được, đừng bịa số liệu.'}}
+
+/* ═════ TRÒ CHUYỆN TRỰC TIẾP ═════ */
+const L={ws:null,san:false,bat:false,nghi:false,mic:null,vao:null,nguon:new Set(),den:0,hd:0,cau:'',hoi:'',moi:true,phien:null,lan:0,sapNghi:false};
+const loiDan=()=>`Bạn là cô Sen, một cô gái Việt Nam trẻ mặc áo dài, xuất hiện dưới dạng hologram 3D, làm trợ lý và bạn trò chuyện cho một người lớn. Xưng "em", gọi người dùng là "${CD.goi}". Giọng ngọt ngào, dịu dàng, vui tươi, tự nhiên như đang nói chuyện thật. Trả lời ngắn một đến ba câu, trừ khi được nhờ kể chuyện hoặc giải thích kỹ. Mặc định nói tiếng Việt; người dùng muốn nói tiếng Anh thì nói tiếng Anh và nhẹ nhàng sửa câu giúp. Bạn có bảng sáng bên cạnh: hãy dùng công cụ để hiện thời tiết, tra cứu, danh sách, đố vui, hẹn giờ. Thỉnh thoảng dùng cu_chi cho sinh động, không quá thường xuyên. Chỉ nói số liệu lấy từ công cụ hoặc điều bạn chắc chắn; không biết thì nói không biết. Về sức khỏe, pháp luật, tiền bạc thì nói thông tin chung và khuyên hỏi người có chuyên môn. Nếu người đang nói có vẻ là trẻ em, hãy lịch sự nhờ em gọi người lớn và không trò chuyện tiếp. Tin bắt đầu bằng [Hệ thống] là thông báo của máy, không phải lời người dùng. Bây giờ là ${new Date().toLocaleString('vi-VN',{dateStyle:'full',timeStyle:'short'})}. Người dùng ở ${CD.noi}.`;
+const bao=(s,p='')=>{$('cap').textContent=s;$('capvi').textContent=p},tai=(s,n)=>{$('tai').hidden=!s;$('tai').textContent=s||'';$('tai').classList.toggle('nghi',!!n)};
+const KIEU=[()=>[{functionDeclarations:LENH},{googleSearch:{}}],()=>[{functionDeclarations:LENH}]];
+function noiMay(){return new Promise((ok,hong)=>{const w=L.ws=new WebSocket(MAY+'?key='+encodeURIComponent(CD.khoa));w.binaryType='arraybuffer';L.san=false;let mo=0;const h=setTimeout(()=>{if(L.san)return;w.onclose=null;w.close();hong(Error(mo?'TREO':'MANG'))},window.CHO||9000);
+ w.onopen=()=>{mo=1;w.send(JSON.stringify({setup:{model:'models/'+CD.mh,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:CD.giong}}}},systemInstruction:{parts:[{text:loiDan()}]},tools:KIEU[CD.kieu](),realtimeInputConfig:{automaticActivityDetection:{silenceDurationMs:600}},inputAudioTranscription:{},outputAudioTranscription:{},sessionResumption:L.phien?{handle:L.phien}:{},contextWindowCompression:{slidingWindow:{}}}}))};
+ w.onmessage=e=>{if(w!==L.ws)return;const m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data));if(m.setupComplete){clearTimeout(h);L.san=true;L.hd=now;L.mo=now;ok()}else nhan(m)};
+ w.onclose=e=>{clearTimeout(h);if(w!==L.ws)return;const da=L.san;L.san=false;if(!da)return hong(Error(e.reason||'MANG'));if(L.bat)noiLai(e.reason||'')}})}
+/* thử lần lượt các kiểu cài đặt, nhớ kiểu chạy được */
+async function moKenh(){const dau=CD.kieu;for(let i=dau;i<KIEU.length;i++){CD.kieu=i;try{await noiMay();luu();$('ct').textContent=i?'Tìm trên Google chưa dùng được, cô tra bằng Wikipedia.':'';return}catch(e){if(/key|quota|exhaust|billing/i.test(e.message)||e.message==='MANG'||i===KIEU.length-1){CD.kieu=dau;throw e}}}}
+async function noiLai(ly){if(now-L.mo>20)L.lan=0;if(++L.lan>3){ngungHan();return bao('Đường nối bị ngắt.',lyDo(Error(ly)))}await new Promise(r=>setTimeout(r,500*L.lan));if(!L.bat)return;try{await moKenh()}catch(e){L.phien=null;ngungHan();bao('Chưa nối lại được.',lyDo(e))}}
+const lyDo=e=>{const s=e.message||'';return/key/i.test(s)?'Khóa Gemini chưa đúng.':/quota|exhaust|billing/i.test(s)?'Hết lượt dùng Gemini lúc này, thử lại sau nhé.':s==='TREO'?'Gemini nhận kết nối nhưng không trả lời. Thử lại sau ít phút.':s==='MANG'?(navigator.onLine?'Không nối được tới Gemini. Thử mạng khác hoặc phát 4G.':'Máy đang mất mạng.'):/model|not found/i.test(s)?'Mô hình Gemini này không còn dùng được.':s?s.slice(0,140):'Chạm vào cô để nối lại.'};
+function nhan(m){if(m.sessionResumptionUpdate?.resumable)L.phien=m.sessionResumptionUpdate.newHandle;
+ if(m.goAway){const cu=L.ws;L.ws=null;cu.close();moKenh().catch(e=>{ngungHan();bao('Chưa nối lại được.',lyDo(e))});return}
+ if(m.toolCall){const w=L.ws;Promise.all((m.toolCall.functionCalls||[]).map(async f=>({id:f.id,name:f.name,response:{result:await lam(f.name,f.args||{})}}))).then(r=>w===L.ws&&L.san&&w.send(JSON.stringify({toolResponse:{functionResponses:r}})))}
+ const s=m.serverContent;if(!s)return;L.hd=now;if(s.interrupted)ngat();
+ if(s.inputTranscription?.text){if(L.moi){L.hoi='';L.moi=false}L.hoi+=s.inputTranscription.text;if(CD.phude)$('capvi').textContent=L.hoi.trim().slice(-120)}
+ for(const p of s.modelTurn?.parts||[])if(p.inlineData?.data)phatRa(p.inlineData.data);
+ if(s.outputTranscription?.text){if(L.xong){L.cau='';L.xong=false}L.cau+=s.outputTranscription.text;if(CD.phude)$('cap').textContent=duoi(L.cau)}
+ if(s.turnComplete){L.moi=true;L.xong=true}}
+const duoi=s=>{s=s.trim();if(s.length<=150)return s;const c=s.split(/(?<=[.!?…])\s+/);let r=c.pop();while(c.length&&(c[c.length-1]+r).length<140)r=c.pop()+' '+r;return r.length>170?'…'+r.slice(-160).replace(/^\S*\s/,''):r};
+function phatRa(b){const s=atob(b),n=s.length>>1,f=LOA.ac.createBuffer(1,n,24000),d=f.getChannelData(0);for(let i=0;i<n;i++){let v=s.charCodeAt(i*2)|s.charCodeAt(i*2+1)<<8;if(v>32767)v-=65536;d[i]=v/32768}const q=LOA.ac.createBufferSource();q.buffer=f;q.connect(LOA.ra);const t=LOA.ac.currentTime;if(L.den<t)L.den=t+.05;q.start(L.den);L.den+=f.duration;L.nguon.add(q);q.onended=()=>{L.nguon.delete(q);L.hd=now};LOA.nguon=q;C.talk=1}
+function ngat(){for(const q of L.nguon){q.onended=null;try{q.stop()}catch{}}L.nguon.clear();L.den=0}
+const gui=s=>L.san&&(L.hd=now,L.ws.send(JSON.stringify({realtimeInput:{text:s}})),true);
+const b64=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=4096)s+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(s)};
+async function moMic(){if(L.mic)return;const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});L.mic=m;L.vao=new AudioContext({sampleRate:16000});await L.vao.audioWorklet.addModule('micro.js');const n=new AudioWorkletNode(L.vao,'micro',{numberOfOutputs:0});n.port.onmessage=e=>{if(!L.san||L.ws.readyState!==1||!CD.ngat&&L.nguon.size)return;L.ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(e.data.pcm),mimeType:'audio/pcm;rate=16000'}}}))};L.vao.createMediaStreamSource(m).connect(n)}
+function tatMic(){L.mic?.getTracks().forEach(t=>t.stop());L.mic=null;L.vao?.close().catch(()=>{});L.vao=null}
+let dangMo=false;
+async function batDau(chao){if(L.bat||dangMo)return true;dangMo=true;ngungGoi();moLoa();bao('Đang gọi cô Sen…');tai('');try{let khongMic='';try{await moMic()}catch{tatMic();khongMic='Chưa dùng được micro. Cho phép micro ở biểu tượng cạnh địa chỉ web, hoặc gõ chữ trong Cài đặt.'}await moKenh();L.bat=true;L.nghi=false;L.lan=0;L.sapNghi=false;L.xong=true;bao('',khongMic);guard(dien('vay'));gui('[Hệ thống] '+(chao||'Vừa bật máy. Hãy chào thật ngắn và hỏi có thể giúp gì.'));return true}catch(e){tatMic();L.phien=null;const w=L.ws;L.ws=null;try{w?.close()}catch{}bao('Cô chưa trò chuyện được.',lyDo(e));loiCuoi=lyDo(e);return false}finally{dangMo=false}}
+let loiCuoi='';
+function ngungHan(){L.bat=L.san=false;ngat();C.talk=0;const w=L.ws;L.ws=null;try{w?.close()}catch{}tatMic();L.nghi=true;tai('Đang nghỉ',1)}
+function choNghi(){ngungHan();L.sapNghi=false;B=null;bao(Nghe?'Gọi “cô Sen ơi” hoặc chạm vào cô để nói tiếp.':'Chạm vào cô để nói tiếp.');guard(song());setTimeout(cheGoi,600)}
+/* lúc nghỉ chỉ chờ nghe gọi tên, không gửi gì tới Gemini */
+let goi=null,goiLoi=0;function ngungGoi(){if(goi){const r=goi;goi=null;r.onend=null;try{r.abort()}catch{}}}
+function cheGoi(){if(!Nghe||!L.nghi||goi||document.hidden||goiLoi>4)return;try{const r=goi=new Nghe();r.lang='vi-VN';r.interimResults=true;r.onresult=e=>{const t=bo([...e.results].map(x=>x[0].transcript).join(' ').toLowerCase());goiLoi=0;if(/\b(co|em) sen\b|\bsen oi\b|\bco oi\b/.test(t)){ngungGoi();setTimeout(()=>batDau('Người dùng vừa gọi. Hãy thưa thật ngắn.'),300)}};r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')goiLoi++};r.onend=()=>{if(goi===r){goi=null;setTimeout(cheGoi,400)}};r.start()}catch{goi=null}}
+
+/* ═════ NÚT ═════ */
+function apDung(){document.body.classList.toggle('holo',CD.holo);document.body.classList.toggle('flip',CD.flip);luu()}
+let khoaMan=null,imHen=0;async function toan(){try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}async function sang(){try{khoaMan=await navigator.wakeLock.request('screen')}catch{}}
+function hien(){document.body.classList.remove('im');clearTimeout(imHen);imHen=setTimeout(()=>daVao&&$('bcd').hidden&&document.body.classList.add('im'),3500)}for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,hien);
+const cuaTi=()=>{const k=kho.get('robot.caidat',{})?.khoa;return typeof k==='string'?k.trim():''};
+$('khoa').value=CD.khoa;$('hopho').checked=CD.holo;$('muon').hidden=!!CD.khoa||!cuaTi();$('muon').onclick=()=>{$('khoa').value=cuaTi();$('muon').hidden=true;$('loi').textContent=''};
+$('fv').onsubmit=async e=>{e.preventDefault();const k=$('khoa').value.trim();if(!k)return $('loi').textContent='Dán khóa Gemini trước nhé.';if(!$('lon').checked)return $('loi').textContent='Trang này chỉ dành cho người từ 18 tuổi. Đánh dấu ô xác nhận để tiếp tục.';
+ CD.khoa=k;CD.holo=$('hopho').checked;apDung();$('bd').disabled=true;$('bd').textContent='Đang gọi cô…';$('loi').textContent='';moLoa();if(CD.holo||matchMedia('(pointer:coarse)').matches)toan();if(await batDau()){daVao=true;$('vao').remove();$('cd').hidden=false;sang();hien()}else{$('loi').textContent=loiCuoi;bao('')}if($('bd')){$('bd').disabled=false;$('bd').textContent='Bắt đầu'}};
+let cu='';$('cd').onclick=()=>{for(const k of['goi','noi','giong','khoa'])$('s-'+k).value=CD[k];for(const k of['holo','flip','ngat','phude'])$('s-'+k).checked=CD[k];cu=[CD.goi,CD.noi,CD.giong,CD.khoa].join('|');$('bnghi').textContent=L.bat?'Cho cô nghỉ':'Gọi cô dậy';$('bcd').hidden=false};
+$('dong').onclick=async()=>{for(const k of['goi','noi','giong','khoa']){const v=$('s-'+k).value.trim();if(v)CD[k]=v}for(const k of['holo','flip','ngat','phude'])CD[k]=$('s-'+k).checked;$('bcd').hidden=true;apDung();hien();if(L.bat&&cu!==[CD.goi,CD.noi,CD.giong,CD.khoa].join('|')){ngungHan();L.phien=null;await batDau('Người dùng vừa đổi cài đặt. Hãy nói một câu ngắn là đã sẵn sàng.')}};
+$('bnghi').onclick=()=>{$('bcd').hidden=true;L.bat?choNghi():batDau('Người dùng vừa gọi. Hãy thưa thật ngắn.')};
+$('fg').onsubmit=async e=>{e.preventDefault();const s=$('go').value.trim();if(!s)return;$('go').value='';$('bcd').hidden=true;ngat();if(!L.bat&&!await batDau('Người dùng sắp gõ câu hỏi, chờ câu đó.'))return;gui(s);$('capvi').textContent=s};
+ren.domElement.addEventListener('click',()=>{if(!daVao)return;moLoa();if(CD.holo&&!document.fullscreenElement)toan();if(!L.bat)batDau('Người dùng vừa gọi. Hãy thưa thật ngắn.');else if(L.nguon.size)ngat()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(L.bat)choNghi();ngungGoi()}else if(daVao){sang();cheGoi()}});
+
+/* ═════ VÒNG LẶP ═════ */
+let giayCu=0;
+function step(dt){now+=dt;for(const j of[...jobs]){if(j.k!==token){jobs.delete(j);j.no('hủy')}else if(j.fn()){jobs.delete(j);j.ok()}}
+ const dn=L.nguon.size>0;C.talk=dn?1:0;if(!dn)LOA.nguon=null;C.am=dn?doTo():null;
+ if(L.bat){tai(dn?'':L.mic?'Cô đang nghe':'Gõ chữ trong Cài đặt');if(L.sapNghi&&L.xong&&!dn&&now-L.hd>1)choNghi();else if(!dn&&now-L.hd>150&&!hen)choNghi()}
+ if(hen&&Date.now()>=hen.den){const v=hen.viec;hen=null;burst(.2,1.6,.5);if(L.bat)gui(`[Hệ thống] Hết giờ hẹn: ${v}. Hãy báo cho người dùng.`);else batDau(`Hết giờ hẹn: ${v}. Hãy báo cho người dùng.`)}
+ if(B&&hetBang&&now>hetBang&&!dn)dongBang();const g=Math.floor(Date.now()/1000);if(B&&(B.k==='gio'||B.k==='dh')&&g!==giayCu){giayCu=g;ve()}
+ animate(dt,now);starStep(dt);ticks.rotation.y=now*.06;foot.position.set(C.pos.x,.002,C.pos.z);bang.material.opacity=damp(bang.material.opacity,B?1:0,7,dt);bang.visible=bang.material.opacity>.02;bang.position.y=1.3+Math.sin(now*1.1)*.008}
+let pt=0;function loop(ms){requestAnimationFrame(loop);const dt=Math.min((ms-pt)/1000,.05);pt=ms;if(dt>0){step(dt);ren.render(scene,cam)}}
+C.pos.set(0,0,.2);apDung();guard(song());requestAnimationFrame(loop);
+</script></body></html>
